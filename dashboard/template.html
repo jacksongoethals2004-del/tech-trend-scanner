@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Early-Stage Tech Trend Scanner</title>
+<style>
+:root {
+  --bg-primary: #0d1117;
+  --bg-secondary: #161b22;
+  --bg-tertiary: #21262d;
+  --border: #30363d;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted: #6e7681;
+  --accent-green: #3fb950;
+  --accent-yellow: #d29922;
+  --accent-orange: #db6d28;
+  --accent-red: #f85149;
+  --accent-blue: #58a6ff;
+  --accent-purple: #bc8cff;
+  --cat-ai: #58a6ff;
+  --cat-crypto: #db6d28;
+  --cat-biotech: #3fb950;
+  --cat-energy: #f0e68c;
+  --cat-space: #bc8cff;
+  --cat-robotics: #f85149;
+  --cat-fintech: #79c0ff;
+  --cat-other: #8b949e;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+.container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+}
+.header h1 { font-size: 24px; font-weight: 600; }
+.header h1 span { color: var(--accent-green); }
+.stats { display: flex; gap: 24px; font-size: 13px; color: var(--text-secondary); }
+.stat-value { color: var(--text-primary); font-weight: 600; }
+
+/* Methodology */
+.methodology {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 24px; overflow: hidden;
+}
+.methodology-header {
+  padding: 12px 16px; cursor: pointer; display: flex;
+  justify-content: space-between; align-items: center;
+  font-size: 14px; font-weight: 600; color: var(--text-secondary);
+}
+.methodology-header:hover { background: var(--bg-tertiary); }
+.methodology-body { padding: 16px; display: none; border-top: 1px solid var(--border); }
+.methodology-body.open { display: block; }
+.factor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.factor-card {
+  background: var(--bg-tertiary); border-radius: 6px; padding: 12px;
+  font-size: 13px;
+}
+.factor-card h4 { color: var(--accent-blue); margin-bottom: 4px; font-size: 13px; }
+.factor-card .weight { color: var(--accent-yellow); font-size: 12px; }
+
+/* Main table */
+.section-title {
+  font-size: 18px; font-weight: 600; margin: 24px 0 12px;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; padding: 10px 12px; background: var(--bg-secondary);
+  color: var(--text-secondary); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  cursor: pointer; user-select: none; border-bottom: 1px solid var(--border);
+}
+th:hover { color: var(--text-primary); }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:hover td { background: var(--bg-secondary); }
+
+.score-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 12px;
+  font-weight: 700; font-size: 13px; min-width: 40px; text-align: center;
+}
+.score-high { background: rgba(63, 185, 80, 0.2); color: var(--accent-green); }
+.score-mid { background: rgba(210, 153, 34, 0.2); color: var(--accent-yellow); }
+.score-low { background: rgba(139, 148, 158, 0.2); color: var(--text-secondary); }
+
+.category-badge {
+  display: inline-block; padding: 1px 8px; border-radius: 10px;
+  font-size: 11px; margin: 1px 2px; font-weight: 500;
+}
+.cat-ai { background: rgba(88, 166, 255, 0.15); color: var(--cat-ai); }
+.cat-crypto { background: rgba(219, 109, 40, 0.15); color: var(--cat-crypto); }
+.cat-biotech { background: rgba(63, 185, 80, 0.15); color: var(--cat-biotech); }
+.cat-energy { background: rgba(240, 230, 140, 0.15); color: var(--cat-energy); }
+.cat-space { background: rgba(188, 140, 255, 0.15); color: var(--cat-space); }
+.cat-robotics { background: rgba(248, 81, 73, 0.15); color: var(--cat-robotics); }
+.cat-fintech { background: rgba(121, 192, 255, 0.15); color: var(--cat-fintech); }
+.cat-other { background: rgba(139, 148, 158, 0.15); color: var(--cat-other); }
+
+.source-icon {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 10px; margin: 1px; background: var(--bg-tertiary);
+  color: var(--text-muted);
+}
+
+.factor-bars { display: flex; gap: 2px; align-items: flex-end; height: 24px; }
+.factor-bar {
+  width: 16px; border-radius: 2px 2px 0 0; min-height: 2px;
+  transition: height 0.2s; position: relative;
+}
+.factor-bar:hover::after {
+  content: attr(title); position: absolute; bottom: 100%; left: 50%;
+  transform: translateX(-50%); background: var(--bg-primary);
+  color: var(--text-primary); padding: 2px 6px; border-radius: 4px;
+  font-size: 10px; white-space: nowrap; border: 1px solid var(--border);
+}
+.fb-velocity { background: var(--accent-blue); }
+.fb-cross { background: var(--accent-purple); }
+.fb-engage { background: var(--accent-green); }
+.fb-sentiment { background: var(--accent-yellow); }
+.fb-early { background: var(--accent-orange); }
+
+.rationale { font-size: 12px; color: var(--text-secondary); max-width: 350px; }
+a { color: var(--accent-blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Watchlist */
+.watchlist-table .change-pos { color: var(--accent-green); }
+.watchlist-table .change-neg { color: var(--accent-red); }
+.mcap { color: var(--text-secondary); font-size: 12px; }
+
+/* Category cards */
+.category-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.category-card {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px;
+}
+.category-card h3 { font-size: 15px; margin-bottom: 10px; }
+.category-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 0; font-size: 13px;
+}
+.category-item .ci-score { color: var(--text-secondary); font-size: 12px; }
+
+/* Feed */
+.feed-list { list-style: none; }
+.feed-item {
+  display: flex; gap: 12px; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 13px; align-items: baseline;
+}
+.feed-time { color: var(--text-muted); font-size: 11px; min-width: 80px; }
+.feed-source { min-width: 60px; }
+
+/* Disclaimer */
+.disclaimer {
+  background: rgba(210, 153, 34, 0.1); border: 1px solid rgba(210, 153, 34, 0.3);
+  border-radius: 8px; padding: 16px; margin-top: 32px;
+  font-size: 13px; color: var(--accent-yellow);
+}
+
+/* Filter controls */
+.filter-bar {
+  display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-btn {
+  background: var(--bg-tertiary); border: 1px solid var(--border);
+  color: var(--text-secondary); padding: 4px 12px; border-radius: 16px;
+  font-size: 12px; cursor: pointer;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--accent-blue); color: var(--bg-primary);
+  border-color: var(--accent-blue);
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1><span>&#9670;</span> Early-Stage Tech Trend Scanner</h1>
+    <div class="stats">
+      <div>Generated: <span class="stat-value">{{ generated_at }}</span></div>
+      <div>Signals: <span class="stat-value">{{ signal_count }}</span></div>
+      <div>Topics: <span class="stat-value">{{ topic_count }}</span></div>
+      <div>Runtime: <span class="stat-value">{{ run_duration }}s</span></div>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="methodology">
+    <div class="methodology-header" onclick="toggleMethodology()">
+      How Topics Are Scored <span id="meth-arrow">&#9660;</span>
+    </div>
+    <div class="methodology-body" id="meth-body">
+      <p style="margin-bottom: 12px; font-size: 13px; color: var(--text-secondary);">
+        Each topic receives a composite score (0-100) based on 5 weighted factors designed to identify
+        early-stage technologies and investments with high growth potential:
+      </p>
+      <div class="factor-grid">
+        <div class="factor-card">
+          <h4>Mention Velocity</h4>
+          <div class="weight">Weight: {{ (weights.mention_velocity * 100)|int }}%</div>
+          <p>How rapidly mentions are increasing. Compares signal count in the last 24h vs the prior 24h.
+          New topics that just appeared get a bonus score.</p>
+        </div>
+        <div class="factor-card">
+          <h4>Cross-Source Validation</h4>
+          <div class="weight">Weight: {{ (weights.cross_source * 100)|int }}%</div>
+          <p>Topics mentioned by multiple independent sources (HN + Reddit + News) are more
+          significant than single-source signals. This is the primary anti-noise filter.</p>
+        </div>
+        <div class="factor-card">
+          <h4>Engagement Strength</h4>
+          <div class="weight">Weight: {{ (weights.engagement_strength * 100)|int }}%</div>
+          <p>Upvotes, stars, and volume normalized per source. A 100-point HN story or 500-upvote
+          Reddit post scores high. Google News gets a neutral baseline.</p>
+        </div>
+        <div class="factor-card">
+          <h4>Sentiment Positivity</h4>
+          <div class="weight">Weight: {{ (weights.sentiment_positivity * 100)|int }}%</div>
+          <p>VADER sentiment analysis on titles and text. Positive buzz scores higher.
+          Neutral = 50, very positive = ~95, very negative = ~5.</p>
+        </div>
+        <div class="factor-card">
+          <h4>Early Stage Signal</h4>
+          <div class="weight">Weight: {{ (weights.early_stage_signal * 100)|int }}%</div>
+          <p>Low market cap (&lt;$500M = 100), few GitHub stars (&lt;1K = 90), or recently
+          first-appeared. Mature companies like Apple score very low here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY FILTER -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCategory('all')">All</button>
+    {% for cat in category_topics.keys() %}
+    <button class="filter-btn" onclick="filterCategory('{{ cat }}')">{{ cat }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- TOP OPPORTUNITIES TABLE -->
+  <h2 class="section-title">Top Opportunities</h2>
+  <table id="main-table">
+    <thead>
+      <tr>
+        <th onclick="sortTable(0, 'num')">#</th>
+        <th onclick="sortTable(1, 'text')">Topic</th>
+        <th onclick="sortTable(2, 'num')">Score</th>
+        <th>Categories</th>
+        <th>Factors</th>
+        <th>Sources</th>
+        <th onclick="sortTable(6, 'num')">Signals</th>
+        <th>Rationale</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for topic in topics %}
+      <tr data-categories="{{ topic.categories|join(',') }}">
+        <td>{{ topic.rank }}</td>
+        <td>
+          {% set first_url = topic.cluster.signals[0].url if topic.cluster.signals else '#' %}
+          <a href="{{ first_url }}" target="_blank">{{ topic.cluster.name }}</a>
+        </td>
+        <td>
+          <span class="score-badge {% if topic.composite_score >= 60 %}score-high{% elif topic.composite_score >= 35 %}score-mid{% else %}score-low{% endif %}">
+            {{ topic.composite_score }}
+          </span>
+        </td>
+        <td>
+          {% for cat in topic.categories %}
+          <span class="category-badge {% if 'AI' in cat %}cat-ai{% elif 'Crypto' in cat %}cat-crypto{% elif 'Biotech' in cat %}cat-biotech{% elif 'Energy' in cat %}cat-energy{% elif 'Space' in cat %}cat-space{% elif 'Robot' in cat %}cat-robotics{% elif 'Fintech' in cat %}cat-fintech{% else %}cat-other{% endif %}">
+            {{ cat }}
+          </span>
+          {% endfor %}
+        </td>
+        <td>
+          <div class="factor-bars">
+            <div class="factor-bar fb-velocity" style="height: {{ topic.factor_scores.mention_velocity * 0.24 }}px;" title="Velocity: {{ topic.factor_scores.mention_velocity|round(0)|int }}"></div>
+            <div class="factor-bar fb-cross" style="height: {{ topic.factor_scores.cross_source * 0.24 }}px;" title="Cross-source: {{ topic.factor_scores.cross_source|round(0)|int }}"></div>
+            <div class="factor-bar fb-engage" style="height: {{ topic.factor_scores.engagement_strength * 0.24 }}px;" title="Engagement: {{ topic.factor_scores.engagement_strength|round(0)|int }}"></div>
+            <div class="factor-bar fb-sentiment" style="height: {{ topic.factor_scores.sentiment_positivity * 0.24 }}px;" title="Sentiment: {{ topic.factor_scores.sentiment_positivity|round(0)|int }}"></div>
+            <div class="factor-bar fb-early" style="height: {{ topic.factor_scores.early_stage_signal * 0.24 }}px;" title="Early-stage: {{ topic.factor_scores.early_stage_signal|round(0)|int }}"></div>
+          </div>
+        </td>
+        <td>
+          {% for src in topic.cluster.sources|sort %}
+          <span class="source-icon">{{ src[:2].upper() }}</span>
+          {% endfor %}
+        </td>
+        <td>{{ topic.cluster.signals|length }}</td>
+        <td><div class="rationale">{{ topic.rationale }}</div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if watchlist %}
+  <!-- STOCK / CRYPTO WATCHLIST -->
+  <h2 class="section-title">Stock &amp; Crypto Watchlist</h2>
+  <table class="watchlist-table">
+    <thead>
+      <tr>
+        <th>Ticker</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Change</th>
+        <th>Market Cap</th>
+        <th>Score</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in watchlist %}
+      <tr>
+        <td><a href="{{ item.url }}" target="_blank"><strong>{{ item.ticker }}</strong></a></td>
+        <td>{{ item.name }}</td>
+        <td>${{ "%.2f"|format(item.price) if item.price else "N/A" }}</td>
+        <td>
+          <span class="{{ 'change-pos' if item.change > 0 else 'change-neg' }}">
+            {{ "%+.1f"|format(item.change) }}% ({{ item.change_label }})
+          </span>
+        </td>
+        <td>
+          <span class="mcap">
+            {% if item.market_cap >= 1000000000 %}
+              ${{ "%.1f"|format(item.market_cap / 1000000000) }}B
+            {% elif item.market_cap >= 1000000 %}
+              ${{ "%.0f"|format(item.market_cap / 1000000) }}M
+            {% elif item.market_cap > 0 %}
+              ${{ "%.0f"|format(item.market_cap) }}
+            {% else %}
+              N/A
+            {% endif %}
+          </span>
+        </td>
+        <td>
+          <span class="score-badge {% if item.score >= 60 %}score-high{% elif item.score >= 35 %}score-mid{% else %}score-low{% endif %}">
+            {{ item.score }}
+          </span>
+        </td>
+        <td><span class="source-icon">{{ item.source[:2].upper() }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <!-- CATEGORY BREAKDOWN -->
+  <h2 class="section-title">Category Breakdown</h2>
+  <div class="category-grid">
+    {% for cat_name, items in category_topics.items() %}
+    <div class="category-card">
+      <h3>{{ cat_name }}</h3>
+      {% for item in items %}
+      <div class="category-item">
+        <span>{{ item.name }}</span>
+        <span class="ci-score">{{ item.score }} pts &middot; {{ item.sources }} src &middot; {{ item.signals }} sig</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- RECENT FEED -->
+  <h2 class="section-title">Recent Signal Feed</h2>
+  <ul class="feed-list">
+    {% for item in recent_feed %}
+    <li class="feed-item">
+      <span class="feed-time">{{ item.timestamp }}</span>
+      <span class="feed-source"><span class="source-icon">{{ item.source[:2].upper() }}</span></span>
+      <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> This tool identifies emerging technology trends for research and
+    educational purposes only. It does not constitute financial advice, investment recommendations,
+    or solicitation to buy/sell any securities or cryptocurrencies. Past trends do not predict
+    future performance. Always conduct your own thorough research and consult a qualified financial
+    advisor before making investment decisions.
+  </div>
+
+  <p style="text-align: center; color: var(--text-muted); font-size: 11px; margin-top: 16px;">
+    Data sources: Hacker News (Algolia), Google News RSS, Reddit, GitHub Trending, Yahoo Finance, CoinGecko
+  </p>
+
+</div>
+
+<script>
+function toggleMethodology() {
+  const body = document.getElementById('meth-body');
+  const arrow = document.getElementById('meth-arrow');
+  body.classList.toggle('open');
+  arrow.innerHTML = body.classList.contains('open') ? '&#9650;' : '&#9660;';
+}
+
+function filterCategory(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('#main-table tbody tr').forEach(row => {
+    if (cat === 'all') {
+      row.style.display = '';
+    } else {
+      const cats = row.getAttribute('data-categories') || '';
+      row.style.display = cats.includes(cat) ? '' : 'none';
+    }
+  });
+}
+
+function sortTable(colIdx, type) {
+  const table = document.getElementById('main-table');
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const dir = table.getAttribute('data-sort-dir') === 'asc' ? 'desc' : 'asc';
+  table.setAttribute('data-sort-dir', dir);
+  rows.sort((a, b) => {
+    let va = a.cells[colIdx].textContent.trim();
+    let vb = b.cells[colIdx].textContent.trim();
+    if (type === 'num') {
+      va = parseFloat(va) || 0;
+      vb = parseFloat(vb) || 0;
+    }
+    if (dir === 'asc') return va > vb ? 1 : va < vb ? -1 : 0;
+    return va < vb ? 1 : va > vb ? -1 : 0;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+</script>
+</body>
+</html>
